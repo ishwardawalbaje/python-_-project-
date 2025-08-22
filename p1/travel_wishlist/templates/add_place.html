@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Place</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Body & Background */
+body {
+    font-family: 'Poppins', sans-serif;
+    margin:0; padding:0;
+    min-height:100vh;
+    background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    display:flex; justify-content:center; align-items:center;
+    overflow:hidden;
+}
+
+/* Glassy Box (Realistic look) */
+.container {
+    width: 650px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 40px 35px;
+    border-radius: 25px;
+    backdrop-filter: blur(15px) saturate(150%);
+    -webkit-backdrop-filter: blur(15px) saturate(150%);
+    box-shadow: 
+        8px 8px 20px rgba(0, 0, 0, 0.25),
+        -8px -8px 20px rgba(255, 255, 255, 0.4),
+        inset 0 0 25px rgba(255, 255, 255, 0.3);
+    position:relative;
+    animation: floaty 6s ease-in-out infinite;
+}
+@keyframes floaty {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Heading inside Box */
+.container h1 {
+    text-align:center;
+    color:#fff;
+    font-size:35px;
+    margin-bottom:30px;
+    text-shadow:2px 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Form Groups */
+.form-group { position:relative; margin-bottom:25px; }
+input, select, textarea {
+    width:100%; padding:15px 18px;
+    border-radius:14px;
+    border:none; font-size:16px;
+    outline:none;
+    background:rgba(255,255,255,0.75);
+    box-shadow:
+        inset 2px 2px 6px rgba(0,0,0,0.15),
+        inset -2px -2px 6px rgba(255,255,255,0.8);
+    transition: all 0.3s ease;
+}
+input:focus, textarea:focus {
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 0 12px rgba(0,114,255,0.5);
+}
+label {
+    position:absolute; left:18px; top:15px;
+    color:#444; font-size:16px; pointer-events:none;
+    transition:0.3s;
+}
+input:focus + label,
+input:not(:placeholder-shown) + label,
+textarea:focus + label,
+textarea:not(:placeholder-shown) + label {
+    top:-12px; left:12px;
+    font-size:12px; color:#0072ff; background:#fff; padding:0 6px;
+    border-radius:6px;
+}
+
+/* Button */
+button {
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:14px;
+    font-size:18px;
+    background: linear-gradient(135deg,#0072ff,#00d4ff);
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+button:hover {
+    transform:scale(1.05);
+    box-shadow:0 8px 20px rgba(0,0,0,0.35);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Add New Place</h1>
+    <form action="{{ url_for('add_place') }}" method="POST">
+        <!-- Place Name -->
+        <div class="form-group">
+            <input type="text" id="name" name="name" required placeholder=" ">
+            <label for="name">Place Name</label>
+        </div>
+
+        <!-- City (with free input + emojis) -->
+        <div class="form-group">
+            <input list="cities" id="location" name="location" placeholder=" " required>
+            <label for="location">City</label>
+            <datalist id="cities">
+                <option value="Delhi 🏛️">
+                <option value="Mumbai 🌆">
+                <option value="Bengaluru 🌇">
+                <option value="Kolkata 🌉">
+                <option value="Chennai 🏖️">
+                <option value="Hyderabad 🏰">
+                <option value="Pune 🏙️">
+                <option value="Jaipur 🏯">
+                <option value="Ahmedabad 🕌">
+                <option value="Goa 🏖️">
+            </datalist>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group">
+            <textarea id="notes" name="notes" rows="3" placeholder=" "></textarea>
+            <label for="notes">Notes</label>
+        </div>
+
+        <button type="submit">✨ Add to Wishlist</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Travel Wishlist</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    margin:0; padding:0;
+    background:linear-gradient(135deg,#fdfbfb,#ebedee);
+    color:#333;
+}
+
+/* --- Header --- */
+header {
+    background:linear-gradient(90deg,#0072ff,#00c6ff);
+    padding:20px 0;
+    text-align:center;
+    color:#fff;
+    box-shadow:0 4px 20px rgba(0,0,0,0.25);
+}
+header h1 { margin:0; font-size:38px; letter-spacing:1px; }
+
+/* --- Buttons --- */
+.container { max-width:1200px; margin:30px auto; text-align:center; }
+.btn {
+    display:inline-block; margin:10px 15px;
+    padding:12px 30px; font-size:16px;
+    color:#fff; background:linear-gradient(90deg,#0072ff,#00c6ff);
+    border-radius:50px; text-decoration:none; transition:0.3s;
+}
+.btn:hover { background:linear-gradient(90deg,#0056b3,#0096c7); transform:translateY(-2px); }
+
+/* --- Map --- */
+#map {
+    height:480px; width:92%; margin:30px auto;
+    border-radius:20px; 
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+    border:1px solid rgba(255,255,255,0.4);
+    backdrop-filter:blur(10px);
+}
+
+/* --- Travel Cards --- */
+.cards {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:25px;
+    width:90%; margin:40px auto;
+}
+.card {
+    background:#fff;
+    border-radius:20px;
+    border:2px solid transparent;
+    background-clip:padding-box;
+    box-shadow:0 8px 22px rgba(0,0,0,0.12);
+    overflow:hidden;
+    transition:transform 0.3s, box-shadow 0.3s, border 0.3s;
+    position:relative;
+}
+.card:hover {
+    transform:translateY(-8px) scale(1.02);
+    box-shadow:0 14px 28px rgba(0,0,0,0.25);
+    border:2px solid #0072ff;
+}
+.card img {
+    width:100%; height:170px; object-fit:cover;
+}
+.card-content {
+    padding:15px;
+    text-align:left;
+}
+.card h3 { margin:0; font-size:20px; color:#0072ff; }
+.card p { margin:5px 0; color:#555; font-size:14px; }
+
+.card-actions {
+    display:flex; justify-content:center;
+    padding:12px 15px; border-top:1px solid #eee;
+}
+.action-btn {
+    padding:8px 18px;
+    border-radius:25px;
+    font-size:14px;
+    text-decoration:none;
+    color:#fff;
+    transition:0.3s;
+}
+.delete-btn { background:#ff4d4d; }
+.delete-btn:hover { background:#cc0000; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🌏 My Travel Wishlist</h1>
+</header>
+
+<div class="container">
+    <a href="{{ url_for('add_place') }}" class="btn">➕ Add New Place</a>
+    <a href="{{ url_for('index') }}" class="btn">🏠 Home</a>
+</div>
+
+<div id="map"></div>
+
+<!-- Travel Cards -->
+<div class="cards">
+{% for place in places %}
+    <div class="card">
+        <img src="https://source.unsplash.com/400x300/?{{ place[2] }},travel" alt="{{ place[2] }}">
+        <div class="card-content">
+            <h3>{{ place[1] }}</h3>
+            <p><b>City:</b> {{ place[2] }}</p>
+            <p><b>Notes:</b> {{ place[5] }}</p>
+        </div>
+        <div class="card-actions">
+            <a href="{{ url_for('delete_place', place_id=place[0]) }}" class="action-btn delete-btn">Delete</a>
+        </div>
+    </div>
+{% endfor %}
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+// Initialize map centered on India
+var map = L.map('map').setView([22.5937, 78.9629], 5);
+
+// OpenStreetMap tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Custom professional marker icon
+var cityIcon = L.icon({
+    iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+    iconSize: [36, 46],
+    iconAnchor: [18, 44],
+    popupAnchor: [0, -40]
+});
+
+// Add markers
+var markersGroup = L.featureGroup();
+
+var places = [
+{% for place in places %}
+{
+    name: {{ place[1]|tojson }},
+    city: {{ place[2]|tojson }},
+    lat: {{ place[3] }},
+    lng: {{ place[4] }},
+    notes: {{ place[5]|tojson }}
+},
+{% endfor %}
+];
+
+places.forEach(function(place){
+    var lat = parseFloat(place.lat);
+    var lng = parseFloat(place.lng);
+    if(!isNaN(lat) && !isNaN(lng)){
+        var marker = L.marker([lat,lng], {icon:cityIcon})
+            .bindPopup("<b>"+place.name+"</b><br>"+place.city+"<br>"+place.notes, {autoClose:false, closeOnClick:false})
+            .addTo(map);
+        markersGroup.addLayer(marker);
+
+        marker.on("mouseover", function(){ this.openPopup(); });
+        marker.on("mouseout", function(){ this.closePopup(); });
+    }
+});
+
+// Fit map to show all markers
+if(markersGroup.getLayers().length>0){
+    map.fitBounds(markersGroup.getBounds().pad(0.2));
+}
+</script>
+
+</body>
+</html>
